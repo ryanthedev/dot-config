@@ -39,6 +39,15 @@ function scrollback() {
     "+nnoremap <buffer> q :q!<CR>", "+normal! G"] });
 }
 
+// Omniloop pins: the picker opens as a 2×2 frameless popup, jumps to the pinned loop's lead and closes.
+const loopPin = (slot) => () =>
+  openOverlay({ mod: "omniloop-picker", kind: "popup", width: 2, height: 2, frame: "none", props: { action: "jump", slot } });
+
+// Harpoon without its menu: the mod acts on its props and closes at once.
+// Overlay sizes of 1 or less are window shares, so 2×2 px, frameless.
+const harpoon = (props) => () =>
+  openOverlay({ mod: "harpoon", kind: "popup", width: 2, height: 2, frame: "none", props });
+
 // [key, label, action]. Keys are spelled as `keystroke` reports them.
 const GROUPS = [
   ["Panes", [
@@ -67,6 +76,8 @@ const GROUPS = [
   ["Agents & more", [
     ["a / A", "next / prev agent", null],
     ["G O E", "worktree new/open/rm", null],
+    ["m / M", "harpoon / mark", null],
+    ["y u i o", "pinned loop 1-4", null],
     ["L", "lazygit", split(["lazygit"])],
     ["C", "clock", split([`${HOME}/.config/herdr/scripts/clock.sh`])],
     ["b", "sidebar", () => run("layout.toggle", { id: "sidebar" })],
@@ -104,6 +115,14 @@ function actionFor(e) {
     G: worktree("new", 460, 280),
     O: worktree("open", 560, 480),
     E: worktree("remove", 440, 260),
+    // Harpoon (mods/harpoon): m opens the menu, M marks what's focused.
+    m: () => run("mod.open", { name: "harpoon" }),
+    M: harpoon({ action: "add" }),
+    // Pinned loops (omniloop picker, ⌘P to pin): y u i o jump to loop 1-4's lead.
+    y: loopPin(1),
+    u: loopPin(2),
+    i: loopPin(3),
+    o: loopPin(4),
     H: () => run("app.help"),
     "?": () => run("app.help"),
     "-": () => run("pane.split", { direction: "down" }),

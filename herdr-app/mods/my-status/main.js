@@ -77,6 +77,19 @@ function where() {
   return { space, cwd: pane?.cwd || f?.cwd || space?.folder || null, on };
 }
 
+// Harpooned agents (mods/harpoon keeps its marks in shared "harpoon.marks").
+// Mods can't import each other, so this matches marks to agents itself: by
+// terminal address, keeping the mark's slot so the number is the jump key.
+// Marks that aren't agents (shells, mod panes) or are gone are left out.
+function harpooned() {
+  const marks = shared("harpoon.marks");
+  if (!Array.isArray(marks)) return [];
+  const all = agents();
+  return marks
+    .map((m, i) => ({ slot: i + 1, agent: m?.terminal ? all.find((a) => a.address === m.terminal) : null }))
+    .filter((x) => x.agent);
+}
+
 const tilde = (p) => p ? p.replace(/^\/(Users|home)\/[^/]+(?=\/|$)/, "~") : "";
 const short = (p) => {
   const parts = tilde(p).split("/");
@@ -204,6 +217,22 @@ export default class WorkspaceStatus extends View {
       stat(count("idle"), t.dim, "idle"),
     ].filter(Boolean);
 
+    // Harpooned agents: slot number + status dot. Working pulses, blocked
+    // turns the number red too; hover says which, click jumps there.
+    const STATUS = { blocked: t.blocked, working: t.working, done: t.done, idle: t.dim };
+    const marked = harpooned();
+    const harpoonBit = marked.length ? h_flex().gap(10).items_center().flex_none()
+      .child(div().text_color(t.dim).child("⚓"))
+      .children(marked.map(({ slot, agent: a }) => {
+        const c = STATUS[a.status] ?? t.dim;
+        const d = div().id(`hp-dot-${slot}`).size(7).rounded(4).bg(c).flex_none();
+        return h_flex().id(`hp-${slot}`).gap(4).items_center().flex_none().cursor_pointer()
+          .tooltip(`${slot} · ${a.program?.name ?? a.app ?? "agent"} · ${a.space_name} › ${a.tab_name} · ${a.status}${a.title ? ` · ${a.title}` : ""}`)
+          .on_click(() => run("pane.focus", { terminal: a.address }))
+          .child(div().text_color(a.status === "blocked" ? t.blocked : a.focused ? t.foreground : t.muted).child(String(slot)))
+          .child(a.status === "working" ? d.loop("opacity", { from: 0.3, to: 1, period: 1200 }) : d);
+      })) : null;
+
     const n = note();
     const NOTE_DOT = { error: t.blocked, warning: t.working, success: t.done, info: t.accent };
     const noteBit = n ? h_flex().id("note").gap(6).items_center().flex_none().cursor_pointer()
@@ -214,6 +243,8 @@ export default class WorkspaceStatus extends View {
 
     return h_flex().size_full().px(14).gap(12).items_center().overflow_hidden().whitespace_nowrap()
       .bg(glass(t.background)).border_t(1).border_color(t.border).text_size(11.8).text_color(t.muted)
+      // Harpooned agents, first so they stay put at the left edge.
+      .when(Boolean(harpoonBit), (el) => el.child(harpoonBit).child(sep()))
       // Herdr's latest notification, in place of its toast.
       .when(Boolean(noteBit), (el) => el.child(noteBit).child(sep()))
       // Where: space, machine, folder.

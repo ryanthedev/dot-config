@@ -17,6 +17,7 @@
     "cmd-[": "agent.prev",
     "cmd-n": "space.new",
     "cmd-p": "mod.open:picker",
+    "cmd-o": "mod.open:omniloop-picker",
     "cmd-shift-p": "app.palette",
     "cmd-,": "app.settings",
     "cmd-d": "pane.split:right",
@@ -107,7 +108,10 @@
           "pick": true
         }
       }
-    }
+    },
+    "cmd-alt-o": "mod.open:omniloop",
+    "cmd-shift-u": "layout.toggle:omniloop-dock",
+    "cmd-alt-u": "omniloop-panel.collapse"
   },
   "terminal": {
     "cmd-f": "terminal.search",
@@ -122,7 +126,30 @@
     "cmd-backspace": "send:\u0015"
   },
   "layout:matrix": {
-    "cmd-g": { "command": "pane.split", "args": { "direction": "right", "mod": "stage" } },
-    "cmd-shift-g": "fleet.keys"
+    "cmd-g": {
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "mod": "stage"
+      }
+    },
+    "cmd-shift-g": "fleet.keys",
+    "cmd-shift-r": "layout.toggle:recap-dock",
+    "cmd-shift-e": "recap.ask"
+  },
+  "mod:omniloop-picker": {
+    "cmd-p": "omniloop-picker.pin",
+    "cmd-up": "omniloop-picker.pin-up",
+    "cmd-down": "omniloop-picker.pin-down",
+    "cmd-n": "omniloop-picker.new",
+    "cmd-1": "omniloop-picker.pin-1",
+    "cmd-2": "omniloop-picker.pin-2",
+    "cmd-3": "omniloop-picker.pin-3",
+    "cmd-4": "omniloop-picker.pin-4",
+    "cmd-5": "omniloop-picker.pin-5",
+    "cmd-6": "omniloop-picker.pin-6",
+    "cmd-7": "omniloop-picker.pin-7",
+    "cmd-8": "omniloop-picker.pin-8",
+    "cmd-9": "omniloop-picker.pin-9"
   }
 }

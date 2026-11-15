@@ -91,6 +91,22 @@
           "type": "row",
           "children": [
             {
+              "id": "omniloop-dock",
+              "type": "block",
+              "size": {
+                "px": 380
+              },
+              "min": 36,
+              "max": 720,
+              "resizable": true,
+              "content": {
+                "mod": "omniloop-panel",
+                "props": {
+                  "dock": true
+                }
+              }
+            },
+            {
               "id": "main",
               "type": "block",
               "content": {

@@ -80,6 +80,39 @@
           "type": "row",
           "children": [
             {
+              "id": "recap-dock",
+              "type": "block",
+              "content": {
+                "mod": "recap",
+                "props": {
+                  "dock": true
+                }
+              },
+              "size": {
+                "px": 420
+              },
+              "min": 300,
+              "max": 720,
+              "hidden": true,
+              "resizable": true
+            },
+            {
+              "id": "omniloop-dock",
+              "type": "block",
+              "size": {
+                "px": 380
+              },
+              "min": 36,
+              "max": 720,
+              "resizable": true,
+              "content": {
+                "mod": "omniloop-panel",
+                "props": {
+                  "dock": true
+                }
+              }
+            },
+            {
               "id": "main",
               "type": "block",
               "content": {
@@ -111,18 +144,18 @@
               "id": "stage-dock",
               "hidden": true,
               "type": "block",
-              "size": {
-                "px": 440
-              },
-              "min": 300,
-              "max": 720,
-              "resizable": true,
               "content": {
                 "mod": "stage",
                 "props": {
                   "dock": true
                 }
-              }
+              },
+              "size": {
+                "px": 440
+              },
+              "min": 300,
+              "max": 720,
+              "resizable": true
             },
             {
               "id": "panel",
@@ -162,21 +195,60 @@
           "gap": 8
         },
         {
-          "id": "status",
-          "type": "block",
-          "content": {
-            "mod": "my-status"
-          },
+          "id": "status-bar",
+          "type": "row",
+          "children": [
+            {
+              "id": "time",
+              "type": "block",
+              "content": {
+                "mod": "time",
+                "props": {
+                  "format": "%a %-d %b %Y-%m-%d | [%H:%M:%S]",
+                  "tooltip": "%A %-d %B %Y \u00b7 week %V \u00b7 day %j \u00b7 UTC%z",
+                  "presets": [
+                    1,
+                    5,
+                    15,
+                    25,
+                    60
+                  ],
+                  "block": "time"
+                }
+              },
+              "size": {
+                "px": 64
+              }
+            },
+            {
+              "id": "status",
+              "type": "block",
+              "content": {
+                "mod": "my-status"
+              }
+            },
+            {
+              "id": "team",
+              "type": "block",
+              "size": {
+                "px": 440
+              },
+              "content": {
+                "mod": "team"
+              }
+            }
+          ],
           "size": {
             "px": 28
-          }
+          },
+          "resizable": false
         }
       ],
-      "resizable": false,
       "background": {
         "image": "backgrounds/cityscape.png",
         "fit": "cover"
-      }
+      },
+      "resizable": false
     },
     {
       "id": "fleet",
@@ -189,8 +261,8 @@
       },
       "min": 280,
       "max": 1800,
-      "background": "chrome",
-      "hidden": true
+      "hidden": true,
+      "background": "chrome"
     },
     {
       "id": "rain",

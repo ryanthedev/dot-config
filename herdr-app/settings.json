@@ -5,10 +5,10 @@
     "done": "../herdr/sounds/done.mp3",
     "blocked": "../herdr/sounds/request.mp3"
   },
+  "font": "BerkeleyMono Nerd Font",
   "font_ligatures": false,
   "minimum_contrast": 1.0,
   "theme": "tokyo-night",
-  "font": "BerkeleyMono Nerd Font",
   "colors": {
     "accent": "#9ece6a",
     "selected": "#34406b"
