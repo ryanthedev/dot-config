@@ -217,3 +217,6 @@ fi
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# omni CLI (omniloop calls `omni`)
+export PATH="/Users/r/repos/omni/build/target/bundle/release:$PATH"
