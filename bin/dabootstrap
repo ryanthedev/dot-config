@@ -220,15 +220,17 @@ setup_thegrid_dev() {
     <string>com.r.thegrid-dev</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/bin/make</string>
-        <string>dev</string>
+        <string>/usr/bin/open</string>
+        <string>--wait-apps</string>
+        <string>-a</string>
+        <string>$HOME/.local/state/thegrid/GridServer.app</string>
     </array>
     <key>WorkingDirectory</key>
     <string>$repo_path</string>
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+        <string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
     </dict>
     <key>RunAtLoad</key>
     <true/>

@@ -1,13 +1,8 @@
 /*
 /*/
 */.env*
-!aerospace/
-aerospace/aerospace.toml
 !bin/
 bin/claude-debug-*.py
-!polybar/
-!skhd/
-!yabai/
 !tmux/
 tmux/plugins/
 !nvim/
@@ -15,11 +10,7 @@ nvim/lazy-lock.json
 !kitty/
 nvim/plugin/
 !snippets/
-!sketchybar/
 !zsh/
-!i3/
-!randy/
-!rofi/
 !readme.md
 !vscode/
 !.gitignore
@@ -35,6 +26,7 @@ services/plists/
 !dalauncher/
 !mise/
 !claude/
+!agy/
 claude/wrap/*
 !claude/wrap/claude-theme-wrap.py
 !claude/wrap/test-*.py

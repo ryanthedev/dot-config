@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+target="${AGY_SETTINGS:-$HOME/.gemini/antigravity-cli/settings.json}"
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Error: jq is required but not found in PATH." >&2
+  exit 1
+fi
+
+target_dir="$(dirname "$target")"
+mkdir -p "$target_dir"
+
+backup=""
+if [[ -f "$target" ]]; then
+  backup="${target}.bak-$(date +%Y%m%d-%H%M%S)"
+  cp -- "$target" "$backup"
+  chmod 600 "$backup"
+else
+  umask 077
+  printf '{}\n' > "$target"
+  chmod 600 "$target"
+fi
+
+tmp_file="$(mktemp "${target_dir}/.agy-setup.XXXXXX")"
+trap 'rm -f "$tmp_file"' EXIT
+
+jq --arg home "$HOME" '
+  .permissions = (.permissions // {}) |
+  .permissions.allow = (((.permissions.allow // []) + [
+    "command(*)",
+    "mcp(*)",
+    "read_file(\($home)/.gemini/config/plugins)",
+    "read_file(\($home)/.claude/skills)",
+    "read_file(\($home)/.gemini/antigravity-cli/mcp)",
+    "read_file(\($home)/.gemini/antigravity-cli/builtin/skills)"
+  ]) | unique) |
+  .statusLine = ((.statusLine // {}) * {
+    type: "command",
+    command: "~/.config/agy/statusline.sh",
+    enabled: true
+  })
+' "$target" > "$tmp_file"
+
+chmod 600 "$tmp_file"
+mv "$tmp_file" "$target"
+chmod 600 "$target"
+
+ask_conflicts="$(jq -r --arg home "$HOME" '
+  (.permissions.ask // [])[] |
+  select(
+    startswith("command(") or
+    startswith("mcp(") or
+    startswith("read_file(\($home)/.gemini/config/plugins") or
+    startswith("read_file(\($home)/.claude/skills") or
+    startswith("read_file(\($home)/.gemini/antigravity-cli/mcp") or
+    startswith("read_file(\($home)/.gemini/antigravity-cli/builtin/skills") or
+    startswith("read_file(~/.gemini/config/plugins") or
+    startswith("read_file(~/.claude/skills") or
+    startswith("read_file(~/.gemini/antigravity-cli/mcp") or
+    startswith("read_file(~/.gemini/antigravity-cli/builtin/skills")
+  )
+' "$target")"
+
+echo "Updated: $target"
+if [[ -n "$backup" ]]; then
+  echo "Backup:  $backup"
+fi
+echo "  - permissions.allow: merged command(*), mcp(*), and 4 read_file(...) paths"
+echo "  - statusLine: command -> ~/.config/agy/statusline.sh (enabled: true)"
+
+if [[ -n "$ask_conflicts" ]]; then
+  echo "" >&2
+  echo "Warning: .permissions.ask contains entries that override allow (Ask > Allow):" >&2
+  while IFS= read -r entry; do
+    echo "  - $entry" >&2
+  done <<< "$ask_conflicts"
+fi

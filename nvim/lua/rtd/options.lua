@@ -62,15 +62,39 @@ end
 vim.diagnostic.config({virtual_text=false})
 
 -- Auto-refresh log files every 2 seconds
-vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, {
-  pattern = {"*.log", "*.jsonl"},
-  callback = function()
+local log_timers = {}
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "*.log", "*.jsonl" },
+  callback = function(ev)
+    local bufnr = ev.buf
     vim.opt_local.autoread = true
-    local timer = vim.loop.new_timer()
+    if log_timers[bufnr] then
+      return
+    end
+    local uv = vim.uv or vim.loop
+    local timer = uv.new_timer()
+    if not timer then
+      return
+    end
+    log_timers[bufnr] = timer
     timer:start(2000, 2000, vim.schedule_wrap(function()
-      if vim.api.nvim_buf_is_valid(vim.api.nvim_get_current_buf()) then
-        vim.cmd("checktime")
+      if vim.api.nvim_buf_is_valid(bufnr) then
+        vim.cmd("checktime " .. bufnr)
       end
     end))
-  end
+    vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
+      buffer = bufnr,
+      once = true,
+      callback = function()
+        local t = log_timers[bufnr]
+        if t then
+          t:stop()
+          if not t:is_closing() then
+            t:close()
+          end
+          log_timers[bufnr] = nil
+        end
+      end,
+    })
+  end,
 })

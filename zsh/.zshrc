@@ -198,8 +198,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 alias claude='command claude --settings ~/.config/claude/settings.shared.json'
 alias claudew='CLAUDE_WRAP_REPAIR=off python3 ~/.config/claude/wrap/claude-theme-wrap.py --settings ~/.config/claude/settings.shared.json'
 
-# Load machine-local customizations (not tracked in git)
-[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 export PATH="$HOME/.grug-brain/bin:$PATH"
 
 
@@ -214,9 +212,8 @@ if [[ -d ~/.grok ]]; then
 fi
 # <<< grok installer <<<
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
 # omni CLI (omniloop calls `omni`)
-export PATH="/Users/r/repos/omni/build/target/bundle/release:$PATH"
+export PATH="$HOME/repos/omni/build/target/bundle/release:$PATH"
+
+# Load machine-local customizations (not tracked in git)
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

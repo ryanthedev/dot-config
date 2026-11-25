@@ -20,10 +20,10 @@ local on_lsp_attach = function(client, bufnr)
     vim.lsp.buf.workspace_symbol()
   end, opts)
   vim.keymap.set("n", "gn", function()
-    vim.diagnostic.goto_next()
+    vim.diagnostic.jump({ count = 1, float = true })
   end, opts)
   vim.keymap.set("n", "gp", function()
-    vim.diagnostic.goto_prev()
+    vim.diagnostic.jump({ count = -1, float = true })
   end, opts)
   vim.keymap.set("n", "<leader>xca", function()
     vim.lsp.buf.code_action()
@@ -131,9 +131,6 @@ return {
 					{ name = "luasnip" },
 					{ name = "buffer" },
 					{ name = "nvim_lsp_signature_help" },
-          per_filetype = {
-            codecompanion = { "codecompanion" },
-          }
 				},
 				window = {
 					completion = cmp.config.window.bordered(),
