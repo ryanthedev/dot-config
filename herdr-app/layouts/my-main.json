@@ -120,7 +120,6 @@
                     "height": 30,
                     "position": "top"
                   },
-                  "background": "background",
                   "border": {
                     "width": 1,
                     "color": "border"
@@ -183,7 +182,11 @@
           }
         }
       ],
-      "resizable": false
+      "resizable": false,
+      "background": {
+        "image": "backgrounds/planet-ocean2.png",
+        "fit": "cover"
+      }
     }
   ],
   "background": "canvas",
@@ -199,5 +202,6 @@
   "traffic_lights": [
     12,
     16
-  ]
+  ],
+  "terminal_opacity": 0.38
 }

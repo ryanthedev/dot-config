@@ -205,7 +205,7 @@
                 "mod": "time",
                 "props": {
                   "format": "%a %-d %b %Y-%m-%d | [%H:%M:%S]",
-                  "tooltip": "%A %-d %B %Y \u00b7 week %V \u00b7 day %j \u00b7 UTC%z",
+                  "tooltip": "%A %-d %B %Y · week %V · day %j · UTC%z",
                   "presets": [
                     1,
                     5,
@@ -245,7 +245,7 @@
         }
       ],
       "background": {
-        "image": "backgrounds/cityscape.png",
+        "image": "backgrounds/planet-ocean2.png",
         "fit": "cover"
       },
       "resizable": false
@@ -288,7 +288,7 @@
     14,
     12
   ],
-  "terminal_opacity": 0.5,
+  "terminal_opacity": 0.38,
   "divider": {
     "width": 1,
     "color": "border"
