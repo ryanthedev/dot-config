@@ -6,6 +6,7 @@
       "context": "Chat",
       "bindings": {
         "ctrl+x y": "command:yank",
+        "ctrl+tab": "chat:cycleMode",
         "ctrl+w l": "abovePrompt:focus",
         "ctrl+w t": "command:todo",
         "ctrl+w n": "command:note"

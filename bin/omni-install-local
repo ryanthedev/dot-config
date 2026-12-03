@@ -1,0 +1,44 @@
+#!/bin/bash
+# omni-install-local [path/to/Omni.app]
+# Swap a locally built Omni.app into ~/Applications and relaunch it.
+# Quits Omni gracefully first; panes survive because omni-hostd/omni-ptyd keep running.
+# The previous app is kept as ~/Applications/Omni.app.bak.
+# Safe to run from inside an Omni pane: it detaches itself before quitting the app.
+set -euo pipefail
+
+SRC="${1:-$HOME/repos/omni/build/bundle-ctrltab/Omni.app}"
+DEST="$HOME/Applications/Omni.app"
+BAK="$HOME/Applications/Omni.app.bak"
+LOG="${TMPDIR:-/tmp}/omni-install-local.log"
+BUNDLE_ID="sh.omni.mac"
+
+[ -x "$SRC/Contents/MacOS/OmniMac" ] || { echo "not an Omni.app build: $SRC" >&2; exit 1; }
+SRC="$(cd "$SRC" && pwd)"
+
+# Re-run detached so quitting Omni can't take this script down with its pane.
+if [ -z "${OMNI_INSTALL_DETACHED:-}" ]; then
+  echo "Installing $(sed -n 's/^build /build /p; s/^git /git /p' "$SRC/Contents/Resources/BUILDINFO" | paste -sd' ' -)"
+  echo "Omni will quit and relaunch in a moment. Log: $LOG"
+  OMNI_INSTALL_DETACHED=1 nohup "$0" "$SRC" >"$LOG" 2>&1 </dev/null &
+  disown
+  exit 0
+fi
+
+echo "$(date) installing $SRC"
+if pgrep -x OmniMac >/dev/null; then
+  osascript -e "tell application id \"$BUNDLE_ID\" to quit" || true
+  for _ in $(seq 1 60); do pgrep -x OmniMac >/dev/null || break; sleep 0.5; done
+  if pgrep -x OmniMac >/dev/null; then
+    echo "Omni did not quit within 30s (a confirm dialog?); nothing changed." >&2
+    exit 1
+  fi
+fi
+
+rm -rf "$BAK"
+[ -e "$DEST" ] && mv "$DEST" "$BAK"
+if ! ditto "$SRC" "$DEST"; then
+  echo "copy failed; restoring the previous app" >&2
+  rm -rf "$DEST"; [ -e "$BAK" ] && mv "$BAK" "$DEST"
+fi
+open "$DEST"
+echo "$(date) done: $(grep -E '^(build|git) ' "$DEST/Contents/Resources/BUILDINFO" | paste -sd' ' -)"
