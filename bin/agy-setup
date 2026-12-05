@@ -39,7 +39,8 @@ jq --arg home "$HOME" '
     type: "command",
     command: "~/.config/agy/statusline.sh",
     enabled: true
-  })
+  }) |
+  .editorMode = "vim"
 ' "$target" > "$tmp_file"
 
 chmod 600 "$tmp_file"
@@ -68,6 +69,7 @@ if [[ -n "$backup" ]]; then
 fi
 echo "  - permissions.allow: merged command(*), mcp(*), and 4 read_file(...) paths"
 echo "  - statusLine: command -> ~/.config/agy/statusline.sh (enabled: true)"
+echo "  - editorMode: vim"
 
 if [[ -n "$ask_conflicts" ]]; then
   echo "" >&2
