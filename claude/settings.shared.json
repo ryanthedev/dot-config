@@ -103,7 +103,7 @@
       }
     }
   },
-  "outputStyle": "Skimmable",
+  "outputStyle": "tldr",
   "statusLine": {
     "type": "command",
     "command": "~/.config/claude/statusline.sh"
